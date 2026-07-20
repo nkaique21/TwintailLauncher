@@ -5,6 +5,7 @@
     * [Supported games](#supported-games)
     * [Screenshots](#screenshots)
   * [Installation](#installation)
+  * [Command line interface](#command-line-interface)
   * [Developers & Compiling](#developers--compiling)
     * [Prerequisites](#prerequisites)
     * [Building](#building)
@@ -73,6 +74,35 @@ TTL is an all-in-one tool for downloading, managing, and launching your favorite
 | Linux (AUR, Stable - From source)   | [twintaillauncher](https://aur.archlinux.org/packages/twintaillauncher)                    | Use AUR helper (`yay` / `paru`)                        |
 | Linux (AUR, Stable - From deb)      | [twintaillauncher-bin](https://aur.archlinux.org/packages/twintaillauncher-bin)            | Use AUR helper (`yay` / `paru`)                        |
 | Linux (DEB)                         | [Download](https://github.com/TwintailTeam/TwintailLauncher/releases/latest)               | **NOT RECOMMENDED** Used for AUR & Fedora repositories |
+
+## Command line interface
+
+Twintail Launcher provides an official CLI for terminal-based game management and launching.
+
+```shell
+twintaillauncher launch <game>
+twintaillauncher list
+twintaillauncher status
+twintaillauncher doctor
+twintaillauncher repair
+```
+
+`launch <game>` accepts an installation ID, manifest slug, game name, or supported aliases:
+
+```shell
+twintaillauncher launch genshin
+twintaillauncher launch hk4e_global
+twintaillauncher launch "Genshin Impact"
+twintaillauncher launch zzz
+twintaillauncher launch hsr
+```
+
+The CLI uses the same backend launch flow as the graphical **Play** button. It resolves the installation, validates the manifest, installation directory, runner and prefix, then calls the shared internal launch service.
+
+- `list` shows installed games with name, ID, region, version, directory and runner.
+- `status` shows installation state, runner, prefix, playtime, last execution and version.
+- `doctor` checks `storage.db`, manifests, runners, DXVK, Wine/Proton, Steam Runtime, paths, permissions-related path availability, prefixes and game executables.
+- `repair` performs safe automatic repairs such as recreating missing launcher folders, refreshing manifests and synchronizing runner metadata. It never deletes user game installations.
 
 ## Developers & Compiling
 

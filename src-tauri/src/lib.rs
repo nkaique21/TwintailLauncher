@@ -23,6 +23,7 @@ use crate::utils::system_tray::init_tray;
 use crate::commands::runners::{add_installed_runner, get_installed_runner_by_id, get_installed_runner_by_version, is_steamrt_installed, list_installed_runners, remove_installed_runner, update_installed_runner_install_status};
 use crate::commands::network::check_network_connectivity;
 
+mod cli;
 mod utils;
 mod commands;
 mod downloading;
@@ -35,6 +36,9 @@ pub struct DownloadState {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let parsed_args = args::Args::parse();
+    let is_cli = parsed_args.is_cli();
+    let launch_install_arg = args::get_launch_install(&parsed_args);
     let logger = tauri_plugin_log::Builder::new().filter(|metadata| !metadata.target().contains("h2")).filter(|metadata| !metadata.target().contains("tracing")).filter(|metadata| !metadata.target().contains("hyper")).max_file_size(8000000).clear_targets().targets([tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir { file_name: Some("twintaillauncher".to_string()) })]).rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(5)).timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal).level(if cfg!(debug_assertions) { log::LevelFilter::Trace } else { if std::env::var("TTL_DEBUG").is_ok() { log::LevelFilter::Debug } else { log::LevelFilter::Info } }).build();
     let builder = {
         #[cfg(target_os = "linux")]
@@ -48,7 +52,7 @@ pub fn run() {
                 .plugin(tauri_plugin_opener::init())
                 .plugin(tauri_plugin_clipboard_manager::init())
                 .plugin(logger);
-            if args::get_launch_install().is_none() { base.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| { let _ = app.get_window("main").expect("no main window").show(); let _ = app.get_window("main").expect("no main window").set_focus(); })) } else { base }
+            if launch_install_arg.is_none() && !is_cli { base.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| { let _ = app.get_window("main").expect("no main window").show(); let _ = app.get_window("main").expect("no main window").set_focus(); })) } else { base }
         }
         #[cfg(target_os = "windows")]
         {
@@ -59,9 +63,9 @@ pub fn run() {
                 .plugin(tauri_plugin_opener::init())
                 .plugin(tauri_plugin_clipboard_manager::init())
                 .plugin(logger);
-            if args::get_launch_install().is_none() { base.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| { let _ = app.get_window("main").expect("no main window").show(); let _ = app.get_window("main").expect("no main window").set_focus(); })) } else { base }
+            if launch_install_arg.is_none() && !is_cli { base.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| { let _ = app.get_window("main").expect("no main window").show(); let _ = app.get_window("main").expect("no main window").set_focus(); })) } else { base }
         }
-    }.setup(|app| {
+    }.setup(move |app| {
             let handle = app.handle();
             #[cfg(all(target_arch = "x86_64", target_os = "windows"))]
             if utils::is_windows_arm_translation() {
@@ -80,6 +84,15 @@ pub fn run() {
                 let data_dir = app.path().app_data_dir().unwrap();
 
                 run_async_command(async { init_db(handle, data_dir.clone()).await; });
+
+                if is_cli {
+                    load_manifests(handle, data_dir.clone());
+                    setup_or_fix_default_paths(handle, data_dir.clone(), true);
+                    let exit_code = cli::run(handle, &parsed_args, data_dir.clone());
+                    handle.cleanup_before_exit();
+                    handle.exit(exit_code);
+                    std::process::exit(exit_code);
+                }
 
                 // Start download queue worker (limits concurrent download-like jobs)
                 fn run_queued_job<R: Runtime>(app: AppHandle<R>, job: QueueJob) -> QueueJobOutcome {
@@ -122,8 +135,8 @@ pub fn run() {
                 register_repair_handler(handle);
                 register_preload_handler(handle);
 
-                if args::get_launch_install().is_some() {
-                    let id = args::get_launch_install().unwrap();
+                if launch_install_arg.is_some() {
+                    let id = launch_install_arg.clone().unwrap();
                     game_launch(handle.clone(), id);
                     handle.get_window("main").unwrap().hide().unwrap();
                     app.emit("sync_tray_toggle", "Show").unwrap();
