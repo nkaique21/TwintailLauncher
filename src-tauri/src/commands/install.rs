@@ -792,7 +792,11 @@ pub fn update_install_dxvk_version<R: Runtime>(_app: AppHandle<R>, _id: String, 
 
 #[tauri::command]
 pub fn game_launch<R: Runtime>(app: AppHandle<R>, id: String) -> Option<bool> {
-    let install = get_install_info_by_id(&app, id.clone());
+    launch_install(&app, &id)
+}
+
+pub fn launch_install<R: Runtime>(app: &AppHandle<R>, id: &str) -> Option<bool> {
+    let install = get_install_info_by_id(&app, id.to_string());
     let global_settings = get_settings(&app).unwrap();
 
     if install.is_some() {
