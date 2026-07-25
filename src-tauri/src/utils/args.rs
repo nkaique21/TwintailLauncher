@@ -30,7 +30,11 @@ impl Args {
     pub fn cli_command(&self) -> Option<CliCommand> {
         let command = self.command.first()?;
         match command.as_str() {
-            "launch" => self.command.get(1).map(|game| CliCommand::Launch(game.clone())).or_else(|| Some(CliCommand::Invalid("launch requires <game>".to_string()))),
+            "launch" => self
+                .command
+                .get(1)
+                .map(|game| CliCommand::Launch(game.clone()))
+                .or_else(|| Some(CliCommand::Invalid("launch requires <game>".to_string()))),
             "list" => Some(CliCommand::List),
             "status" => Some(CliCommand::Status),
             "doctor" => Some(CliCommand::Doctor),

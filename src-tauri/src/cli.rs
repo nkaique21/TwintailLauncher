@@ -36,7 +36,9 @@ fn launch<R: Runtime>(app: &AppHandle<R>, game: &str) -> i32 {
             let issues = validate_launch_entry(app, &entry);
             if !issues.is_empty() {
                 eprintln!("Não foi possível iniciar '{}':", entry.install.name);
-                for issue in issues { eprintln!("- {issue}"); }
+                for issue in issues {
+                    eprintln!("- {issue}");
+                }
                 return 1;
             }
 
@@ -90,8 +92,14 @@ fn status<R: Runtime>(app: &AppHandle<R>) -> i32 {
         println!("Instalado?: {}", if exe_exists { "sim" } else { "não" });
         println!("Runner: {}", runner_label(&entry.install));
         println!("Prefixo: {}", entry.install.runner_prefix);
-        println!("Tempo jogado: {}", format_playtime(entry.install.total_playtime));
-        println!("Última execução: {}", format_timestamp(&entry.install.last_played_time));
+        println!(
+            "Tempo jogado: {}",
+            format_playtime(entry.install.total_playtime)
+        );
+        println!(
+            "Última execução: {}",
+            format_timestamp(&entry.install.last_played_time)
+        );
         println!("Versão: {}", entry.install.version);
         println!();
     }
@@ -105,16 +113,36 @@ fn doctor<R: Runtime>(app: &AppHandle<R>, data_dir: &Path) -> i32 {
     has_error |= check_path("manifests", &data_dir.join("manifests"), false);
 
     if let Some(settings) = get_settings(app) {
-        has_error |= check_path("pasta padrão de jogos", Path::new(&settings.default_game_path), false);
+        has_error |= check_path(
+            "pasta padrão de jogos",
+            Path::new(&settings.default_game_path),
+            false,
+        );
         has_error |= check_path("extras/XXMI", Path::new(&settings.xxmi_path), false);
-        has_error |= check_path("extras/FPS Unlock", Path::new(&settings.fps_unlock_path), false);
+        has_error |= check_path(
+            "extras/FPS Unlock",
+            Path::new(&settings.fps_unlock_path),
+            false,
+        );
         #[cfg(target_os = "linux")]
         {
             has_error |= check_path("runners", Path::new(&settings.default_runner_path), false);
             has_error |= check_path("DXVK", Path::new(&settings.default_dxvk_path), false);
-            has_error |= check_path("prefixes", Path::new(&settings.default_runner_prefix_path), false);
-            has_error |= check_path("Steam Runtime 3", &Path::new(&settings.default_runner_path).join("steamrt/steamrt3"), false);
-            has_error |= check_path("Steam Runtime 4", &Path::new(&settings.default_runner_path).join("steamrt/steamrt4"), false);
+            has_error |= check_path(
+                "prefixes",
+                Path::new(&settings.default_runner_prefix_path),
+                false,
+            );
+            has_error |= check_path(
+                "Steam Runtime 3",
+                &Path::new(&settings.default_runner_path).join("steamrt/steamrt3"),
+                false,
+            );
+            has_error |= check_path(
+                "Steam Runtime 4",
+                &Path::new(&settings.default_runner_path).join("steamrt/steamrt4"),
+                false,
+            );
         }
     } else {
         println!("ERROR settings: tabela settings indisponível");
@@ -129,14 +157,22 @@ fn doctor<R: Runtime>(app: &AppHandle<R>, data_dir: &Path) -> i32 {
         }
         has_error |= check_path("diretório", Path::new(&entry.install.directory), false);
         if let Some(manifest) = &entry.manifest {
-            has_error |= check_path("executável", &Path::new(&entry.install.directory).join(&manifest.paths.exe_filename), true);
+            has_error |= check_path(
+                "executável",
+                &Path::new(&entry.install.directory).join(&manifest.paths.exe_filename),
+                true,
+            );
         }
         #[cfg(target_os = "linux")]
         {
             has_error |= check_path("runner", Path::new(&entry.install.runner_path), false);
             has_error |= check_path("prefixo", Path::new(&entry.install.runner_prefix), false);
             if !entry.install.dxvk_path.is_empty() {
-                has_error |= check_path("DXVK da instalação", Path::new(&entry.install.dxvk_path), false);
+                has_error |= check_path(
+                    "DXVK da instalação",
+                    Path::new(&entry.install.dxvk_path),
+                    false,
+                );
             }
         }
     }
@@ -164,12 +200,24 @@ fn repair<R: Runtime>(app: &AppHandle<R>, data_dir: PathBuf) -> i32 {
 }
 
 fn install_entries<R: Runtime>(app: &AppHandle<R>) -> Vec<InstallEntry> {
-    get_installs(app).unwrap_or_default().into_iter().map(|install| {
-        let db_manifest = get_manifest_info_by_id(app, install.manifest_id.clone());
-        let manifest_filename = db_manifest.as_ref().map(|manifest| manifest.filename.clone());
-        let manifest = manifest_filename.as_ref().and_then(|filename| get_manifest(app, filename.clone()));
-        InstallEntry { install, manifest, manifest_filename }
-    }).collect()
+    get_installs(app)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|install| {
+            let db_manifest = get_manifest_info_by_id(app, install.manifest_id.clone());
+            let manifest_filename = db_manifest
+                .as_ref()
+                .map(|manifest| manifest.filename.clone());
+            let manifest = manifest_filename
+                .as_ref()
+                .and_then(|filename| get_manifest(app, filename.clone()));
+            InstallEntry {
+                install,
+                manifest,
+                manifest_filename,
+            }
+        })
+        .collect()
 }
 
 fn resolve_install<R: Runtime>(app: &AppHandle<R>, query: &str) -> Result<InstallEntry, String> {
@@ -183,12 +231,17 @@ fn resolve_install<R: Runtime>(app: &AppHandle<R>, query: &str) -> Result<Instal
             entry.install.name.clone(),
             entry.install.region_code.clone(),
         ];
-        if let Some(filename) = &entry.manifest_filename { keys.push(filename.trim_end_matches(".json").to_string()); }
+        if let Some(filename) = &entry.manifest_filename {
+            keys.push(filename.trim_end_matches(".json").to_string());
+        }
         if let Some(manifest) = &entry.manifest {
             keys.push(manifest.biz.clone());
             keys.push(manifest.display_name.clone());
         }
-        if keys.iter().any(|key| normalize(key) == normalized_query || alias.as_ref().is_some_and(|a| normalize(key) == *a)) {
+        if keys.iter().any(|key| {
+            normalize(key) == normalized_query
+                || alias.as_ref().is_some_and(|a| normalize(key) == *a)
+        }) {
             matches.push(entry);
         }
     }
@@ -196,39 +249,78 @@ fn resolve_install<R: Runtime>(app: &AppHandle<R>, query: &str) -> Result<Instal
     match matches.len() {
         0 => Err(format!("Jogo não encontrado: {query}")),
         1 => Ok(matches.remove(0)),
-        _ => Err(format!("Mais de uma instalação encontrada para '{query}': {}", matches.into_iter().map(|e| format!("{} ({})", e.install.name, e.install.id)).collect::<Vec<_>>().join(", "))),
+        _ => Err(format!(
+            "Mais de uma instalação encontrada para '{query}': {}",
+            matches
+                .into_iter()
+                .map(|e| format!("{} ({})", e.install.name, e.install.id))
+                .collect::<Vec<_>>()
+                .join(", ")
+        )),
     }
 }
 
 fn validate_launch_entry<R: Runtime>(app: &AppHandle<R>, entry: &InstallEntry) -> Vec<String> {
     let mut issues = Vec::new();
-    if !Path::new(&entry.install.directory).exists() { issues.push(format!("diretório da instalação não existe: {}", entry.install.directory)); }
+    if !Path::new(&entry.install.directory).exists() {
+        issues.push(format!(
+            "diretório da instalação não existe: {}",
+            entry.install.directory
+        ));
+    }
     if let Some(manifest) = &entry.manifest {
         let exe = Path::new(&entry.install.directory).join(&manifest.paths.exe_filename);
-        if !exe.exists() { issues.push(format!("executável não encontrado: {}", exe.display())); }
-    } else { issues.push("manifest não está carregado".to_string()); }
+        if !exe.exists() {
+            issues.push(format!("executável não encontrado: {}", exe.display()));
+        }
+    } else {
+        issues.push("manifest não está carregado".to_string());
+    }
     #[cfg(target_os = "linux")]
     {
-        if !Path::new(&entry.install.runner_path).exists() { issues.push(format!("runner não existe: {}", entry.install.runner_path)); }
-        if entry.install.runner_prefix.is_empty() { issues.push("prefixo não configurado".to_string()); }
-        else if !Path::new(&entry.install.runner_prefix).exists() {
-            issues.push(format!("prefixo não existe: {}", entry.install.runner_prefix));
+        if !Path::new(&entry.install.runner_path).exists() {
+            issues.push(format!("runner não existe: {}", entry.install.runner_path));
+        }
+        if entry.install.runner_prefix.is_empty() {
+            issues.push("prefixo não configurado".to_string());
+        } else if !Path::new(&entry.install.runner_prefix).exists() {
+            issues.push(format!(
+                "prefixo não existe: {}",
+                entry.install.runner_prefix
+            ));
         }
         if let Some(settings) = get_settings(app) {
             let steamrt = Path::new(&settings.default_runner_path).join("steamrt");
-            if !steamrt.exists() { issues.push(format!("Steam Runtime não encontrado: {}", steamrt.display())); }
+            if !steamrt.exists() {
+                issues.push(format!(
+                    "Steam Runtime não encontrado: {}",
+                    steamrt.display()
+                ));
+            }
         }
     }
     issues
 }
 
 fn game_executable_exists(entry: &InstallEntry) -> bool {
-    entry.manifest.as_ref().map(|manifest| Path::new(&entry.install.directory).join(&manifest.paths.exe_filename).exists()).unwrap_or(false)
+    entry
+        .manifest
+        .as_ref()
+        .map(|manifest| {
+            Path::new(&entry.install.directory)
+                .join(&manifest.paths.exe_filename)
+                .exists()
+        })
+        .unwrap_or(false)
 }
 
 fn check_path(label: &str, path: &Path, file: bool) -> bool {
     let ok = if file { path.is_file() } else { path.is_dir() };
-    println!("{} {label}: {}", if ok { "OK" } else { "ERROR" }, path.display());
+    println!(
+        "{} {label}: {}",
+        if ok { "OK" } else { "ERROR" },
+        path.display()
+    );
     !ok
 }
 
@@ -247,7 +339,11 @@ fn alias_to_biz(value: &str) -> Option<String> {
 }
 
 fn runner_label(install: &LauncherInstall) -> String {
-    if install.runner_version.is_empty() { install.runner_path.clone() } else { install.runner_version.clone() }
+    if install.runner_version.is_empty() {
+        install.runner_path.clone()
+    } else {
+        install.runner_version.clone()
+    }
 }
 
 fn format_playtime(seconds: i64) -> String {
@@ -257,11 +353,18 @@ fn format_playtime(seconds: i64) -> String {
 }
 
 fn format_timestamp(value: &str) -> String {
-    if value.is_empty() || value == "0" { "Nunca".to_string() } else { value.to_string() }
+    if value.is_empty() || value == "0" {
+        "Nunca".to_string()
+    } else {
+        value.to_string()
+    }
 }
 
 fn print_row(columns: &[&str]) {
-    println!("{:<24} {:<24} {:<18} {:<14} {:<40} {}", columns[0], columns[1], columns[2], columns[3], columns[4], columns[5]);
+    println!(
+        "{:<24} {:<24} {:<18} {:<14} {:<40} {}",
+        columns[0], columns[1], columns[2], columns[3], columns[4], columns[5]
+    );
 }
 
 fn print_separator(columns: usize) {

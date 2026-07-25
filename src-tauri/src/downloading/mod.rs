@@ -23,7 +23,7 @@ pub struct RunnerDownloadPayload {
     pub runner_version: String,
     pub runner_url: String,
     pub runner_path: String,
-    pub runner_hash: String
+    pub runner_hash: String,
 }
 
 #[cfg(target_os = "linux")]
@@ -87,20 +87,18 @@ impl QueueJobPayload {
             #[cfg(target_os = "linux")]
             QueueJobPayload::Steamrt4(_) => "SteamLinuxRuntime 4".to_string(),
             QueueJobPayload::XXMI(_) => "XXMI Modding Tool".to_string(),
-            QueueJobPayload::Extras(p) => {
-                match p.package_type.as_str() {
-                    "keqing_unlock" => "FPS Unlocker".to_string(),
-                    "xxmi" => "XXMI".to_string(),
-                    "gimi" => "XXMI - GIMI".to_string(),
-                    "srmi" => "XXMI - SRMI".to_string(),
-                    "zzmi" => "XXMI - ZZMI".to_string(),
-                    "himi" => "XXMI - HIMI".to_string(),
-                    "wwmi" => "XXMI - WWMI".to_string(),
-                    "ssmi" => "XXMI - SSMI".to_string(),
-                    "efmi" => "XXMI - EFMI".to_string(),
-                    _ => p.package_type.clone(),
-                }
-            }
+            QueueJobPayload::Extras(p) => match p.package_type.as_str() {
+                "keqing_unlock" => "FPS Unlocker".to_string(),
+                "xxmi" => "XXMI".to_string(),
+                "gimi" => "XXMI - GIMI".to_string(),
+                "srmi" => "XXMI - SRMI".to_string(),
+                "zzmi" => "XXMI - ZZMI".to_string(),
+                "himi" => "XXMI - HIMI".to_string(),
+                "wwmi" => "XXMI - WWMI".to_string(),
+                "ssmi" => "XXMI - SSMI".to_string(),
+                "efmi" => "XXMI - EFMI".to_string(),
+                _ => p.package_type.clone(),
+            },
         }
     }
 }

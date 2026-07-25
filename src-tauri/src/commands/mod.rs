@@ -1,7 +1,7 @@
-pub mod repository;
-pub mod manifest;
 pub mod install;
-pub mod settings;
-pub mod runners;
+pub mod manifest;
 pub mod network;
 pub mod queue;
+pub mod repository;
+pub mod runners;
+pub mod settings;

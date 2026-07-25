@@ -1,7 +1,9 @@
-use tauri::{AppHandle, Runtime, Manager};
-use crate::utils::db_manager::{delete_repository_by_id, get_repositories, get_repository_info_by_id};
+use crate::utils::db_manager::{
+    delete_repository_by_id, get_repositories, get_repository_info_by_id,
+};
 use crate::utils::models::LauncherRepository;
 use crate::utils::repo_manager::clone_new_repository;
+use tauri::{AppHandle, Manager, Runtime};
 
 #[tauri::command]
 pub fn list_repositories<R: Runtime>(app: AppHandle<R>) -> Option<Vec<LauncherRepository>> {
@@ -9,7 +11,10 @@ pub fn list_repositories<R: Runtime>(app: AppHandle<R>) -> Option<Vec<LauncherRe
 }
 
 #[tauri::command]
-pub fn get_repository<R: Runtime>(app: AppHandle<R>, repository_id: String) -> Option<LauncherRepository> {
+pub fn get_repository<R: Runtime>(
+    app: AppHandle<R>,
+    repository_id: String,
+) -> Option<LauncherRepository> {
     get_repository_info_by_id(&app, repository_id)
 }
 

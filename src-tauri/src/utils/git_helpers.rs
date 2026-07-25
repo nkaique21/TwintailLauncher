@@ -1,6 +1,6 @@
+use git2::Repository;
 use std::io;
 use std::io::Write;
-use git2::Repository;
 
 pub fn do_fetch<'a>(
     repo: &'a Repository,
@@ -105,8 +105,7 @@ pub fn do_merge<'a>(
                     &refname,
                     fetch_commit.id(),
                     true,
-                    ""
-                    /*&format!("Setting {} to {}", remote_branch, fetch_commit.id())*/,
+                    "", /*&format!("Setting {} to {}", remote_branch, fetch_commit.id())*/
                 )?;
                 repo.set_head(&refname)?;
                 repo.checkout_head(Some(
@@ -121,6 +120,7 @@ pub fn do_merge<'a>(
         // do a normal merge
         let head_commit = repo.reference_to_annotated_commit(&repo.head()?)?;
         normal_merge(&repo, &head_commit, &fetch_commit)?;
-    } else {}
+    } else {
+    }
     Ok(())
 }

@@ -17,7 +17,7 @@ pub struct XXMISettings {
     pub show_warnings: u64,
     pub dump_shaders: bool,
     #[serde(default)]
-    pub cache_shaders: u64
+    pub cache_shaders: u64,
 }
 
 // === DATABASE ===
@@ -101,7 +101,7 @@ pub struct LauncherInstall {
     pub steam_imported: bool,
     pub graphics_api: String,
     pub use_gamescope: bool,
-    pub gamescope_args: String
+    pub gamescope_args: String,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -130,7 +130,7 @@ pub struct RunnerPlatformUrls {
     pub x86_64: String,
     pub aarch64: String,
     pub x86_64_hash: String,
-    pub aarch64_hash: String
+    pub aarch64_hash: String,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -138,7 +138,7 @@ pub struct RunnerVersion {
     pub version: String,
     pub url: String,
     pub urls: Option<RunnerPlatformUrls>,
-    pub hash: String
+    pub hash: String,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -341,7 +341,7 @@ pub struct AddInstallRsp {
     pub install_id: String,
     pub background: String,
     pub steam_imported: bool,
-    pub skip_dl: bool
+    pub skip_dl: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug)]

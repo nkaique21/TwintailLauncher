@@ -1,13 +1,16 @@
 use crate::DownloadState;
 use crate::downloading::queue::DownloadQueueHandle;
 use std::time::Duration;
-use tauri::{AppHandle, Runtime,Emitter,Manager};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 pub fn start_connection_monitor<R: Runtime>(app: AppHandle<R>) {
     let app_handle = app.clone();
 
     std::thread::spawn(move || {
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
         let mut was_offline = false;
         let mut consecutive_failures = 0;
 
@@ -21,7 +24,9 @@ pub fn start_connection_monitor<R: Runtime>(app: AppHandle<R>) {
                 q.clone()
             };
 
-            let Some(queue) = queue else { continue; };
+            let Some(queue) = queue else {
+                continue;
+            };
 
             // Check connectivity
             let is_online = rt.block_on(check_connectivity());
@@ -35,7 +40,9 @@ pub fn start_connection_monitor<R: Runtime>(app: AppHandle<R>) {
                     let _ = app_handle.emit("connection_status", "offline");
                     log::info!("Internet connection lost, auto-pausing downloads");
                     #[cfg(debug_assertions)]
-                    eprintln!("[Connection Monitor] Internet connection lost, auto-pausing downloads");
+                    eprintln!(
+                        "[Connection Monitor] Internet connection lost, auto-pausing downloads"
+                    );
                 }
             } else {
                 consecutive_failures = 0;
@@ -47,7 +54,9 @@ pub fn start_connection_monitor<R: Runtime>(app: AppHandle<R>) {
                         let _ = app_handle.emit("connection_status", "online");
                         log::info!("Internet connection restored, auto-resuming downloads");
                         #[cfg(debug_assertions)]
-                        eprintln!("[Connection Monitor] Internet connection restored, auto-resuming downloads");
+                        eprintln!(
+                            "[Connection Monitor] Internet connection restored, auto-resuming downloads"
+                        );
                     }
                 }
             }
@@ -56,10 +65,18 @@ pub fn start_connection_monitor<R: Runtime>(app: AppHandle<R>) {
 }
 
 async fn check_connectivity() -> bool {
-    let endpoints = ["https://store.steampowered.com", "https://one.one.one.one", "https://twintaillauncher.app"];
+    let endpoints = [
+        "https://store.steampowered.com",
+        "https://one.one.one.one",
+        "https://twintaillauncher.app",
+    ];
     for endpoint in endpoints {
         match fischl::utils::check_network_status(endpoint.to_string()).await {
-            Ok(response) => { if response.status().is_success() || response.status().as_u16() == 204 { return true; } }
+            Ok(response) => {
+                if response.status().is_success() || response.status().as_u16() == 204 {
+                    return true;
+                }
+            }
             Err(_) => continue,
         }
     }

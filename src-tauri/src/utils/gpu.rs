@@ -2,7 +2,10 @@
 pub fn fuck_nvidia() {
     // Disable DMA rendering on Linux + NVIDIA systems (Thanks SpikeHD and Dorion)
     // see: https://github.com/SpikeHD/Dorion/issues/237 and https://github.com/tauri-apps/tauri/issues/9304
-    use wgpu::{BackendOptions, Backends, DeviceType, GlBackendOptions, Instance, InstanceDescriptor, InstanceFlags, };
+    use wgpu::{
+        BackendOptions, Backends, DeviceType, GlBackendOptions, Instance, InstanceDescriptor,
+        InstanceFlags,
+    };
 
     let instance = Instance::new(&InstanceDescriptor {
         flags: InstanceFlags::empty(),
@@ -27,7 +30,7 @@ pub fn fuck_nvidia() {
                     std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
                     log::debug!("NVIDIA GPU detected, disabling DMABUF rendering!");
                 }
-            }
+            },
             _ => {}
         }
     }

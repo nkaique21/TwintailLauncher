@@ -5,11 +5,19 @@ use crate::utils::models::{
 use crate::utils::repo_manager::{setup_compatibility_repository, setup_official_repository};
 use crate::utils::{run_async_command, setup_or_fix_default_paths};
 use sqlx::types::Json;
-use sqlx::{Error, Pool, Row, Sqlite, error::BoxDynError, migrate::{MigrateDatabase, Migration as SqlxMigration, MigrationSource, MigrationType, Migrator}, query, sqlite::SqliteQueryResult, SqlSafeStr};
+use sqlx::{
+    Error, Pool, Row, SqlSafeStr, Sqlite,
+    error::BoxDynError,
+    migrate::{
+        MigrateDatabase, Migration as SqlxMigration, MigrationSource, MigrationType, Migrator,
+    },
+    query,
+    sqlite::SqliteQueryResult,
+};
 use std::collections::HashMap;
 use std::fs;
 use std::pin::Pin;
-use tauri::{AppHandle, Runtime, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 use tokio::sync::Mutex;
 
 pub async fn init_db<R: Runtime>(app: &AppHandle<R>, data_path: std::path::PathBuf) {
@@ -18,8 +26,13 @@ pub async fn init_db<R: Runtime>(app: &AppHandle<R>, data_path: std::path::PathB
 
     if !conn_url.exists() {
         fs::create_dir_all(&data_path).unwrap();
-        if !Sqlite::database_exists(conn_url.to_str().unwrap()).await.unwrap() {
-            Sqlite::create_database(conn_url.to_str().unwrap()).await.unwrap();
+        if !Sqlite::database_exists(conn_url.to_str().unwrap())
+            .await
+            .unwrap()
+        {
+            Sqlite::create_database(conn_url.to_str().unwrap())
+                .await
+                .unwrap();
             #[cfg(debug_assertions)]
             println!("Database does not exist... Creating new one for you!");
         }
@@ -254,7 +267,14 @@ pub fn get_settings<R: Runtime>(app: &AppHandle<R>) -> Option<GlobalSettings> {
     let mut rslt = vec![];
 
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
         let query = query("SELECT * FROM settings WHERE id = 1");
         rslt = query.fetch_all(&db).await.unwrap();
     });
@@ -276,20 +296,37 @@ pub fn get_settings<R: Runtime>(app: &AppHandle<R>) -> Option<GlobalSettings> {
             app_lang: rslt.get(0).unwrap().get("app_lang"),
         };
         Some(rsltt)
-    } else { None }
+    } else {
+        None
+    }
 }
 
 pub fn update_settings_third_party_repo_update<R: Runtime>(app: &AppHandle<R>, enabled: bool) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
-        let query = query("UPDATE settings SET 'third_party_repo_updates' = $1 WHERE id = 1").bind(enabled);
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
+        let query =
+            query("UPDATE settings SET 'third_party_repo_updates' = $1 WHERE id = 1").bind(enabled);
         query.execute(&db).await.unwrap();
     });
 }
 
 pub fn update_settings_default_game_location<R: Runtime>(app: &AppHandle<R>, path: String) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
         let query = query("UPDATE settings SET 'default_game_path' = $1 WHERE id = 1").bind(path);
         query.execute(&db).await.unwrap();
     });
@@ -297,7 +334,14 @@ pub fn update_settings_default_game_location<R: Runtime>(app: &AppHandle<R>, pat
 
 pub fn update_settings_default_xxmi_location<R: Runtime>(app: &AppHandle<R>, path: String) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
         let query = query("UPDATE settings SET 'xxmi_path' = $1 WHERE id = 1").bind(path);
         query.execute(&db).await.unwrap();
     });
@@ -305,7 +349,14 @@ pub fn update_settings_default_xxmi_location<R: Runtime>(app: &AppHandle<R>, pat
 
 pub fn update_settings_default_fps_unlock_location<R: Runtime>(app: &AppHandle<R>, path: String) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
         let query = query("UPDATE settings SET 'fps_unlock_path' = $1 WHERE id = 1").bind(path);
         query.execute(&db).await.unwrap();
     });
@@ -313,15 +364,30 @@ pub fn update_settings_default_fps_unlock_location<R: Runtime>(app: &AppHandle<R
 
 pub fn update_settings_default_prefix_location<R: Runtime>(app: &AppHandle<R>, path: String) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
-        let query = query("UPDATE settings SET 'default_runner_prefix_path' = $1 WHERE id = 1").bind(path);
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
+        let query =
+            query("UPDATE settings SET 'default_runner_prefix_path' = $1 WHERE id = 1").bind(path);
         query.execute(&db).await.unwrap();
     });
 }
 
 pub fn update_settings_default_runner_location<R: Runtime>(app: &AppHandle<R>, path: String) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
         let query = query("UPDATE settings SET 'default_runner_path' = $1 WHERE id = 1").bind(path);
         query.execute(&db).await.unwrap();
     });
@@ -360,7 +426,10 @@ pub fn update_settings_default_dxvk_location<R: Runtime>(app: &AppHandle<R>, pat
     });
 }
 
-pub fn update_settings_default_mangohud_config_location<R: Runtime>(app: &AppHandle<R>, path: String) {
+pub fn update_settings_default_mangohud_config_location<R: Runtime>(
+    app: &AppHandle<R>,
+    path: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -411,7 +480,14 @@ pub fn update_settings_hide_manifests<R: Runtime>(app: &AppHandle<R>, enabled: b
 
 pub fn update_settings_hide_app_to_tray<R: Runtime>(app: &AppHandle<R>, enabled: bool) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
         let query = query("UPDATE settings SET 'hide_app_to_tray' = $1 WHERE id = 1").bind(enabled);
         query.execute(&db).await.unwrap();
     });
@@ -419,7 +495,14 @@ pub fn update_settings_hide_app_to_tray<R: Runtime>(app: &AppHandle<R>, enabled:
 
 pub fn update_settings_app_lang<R: Runtime>(app: &AppHandle<R>, lang: String) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
         let query = query("UPDATE settings SET 'app_lang' = $1 WHERE id = 1").bind(lang);
         query.execute(&db).await.unwrap();
     });
@@ -427,7 +510,11 @@ pub fn update_settings_app_lang<R: Runtime>(app: &AppHandle<R>, lang: String) {
 
 // === REPOSITORIES ===
 
-pub fn create_repository<R: Runtime>(app: &AppHandle<R>, id: String, github_id: &str) -> Result<bool, Error> {
+pub fn create_repository<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    github_id: &str,
+) -> Result<bool, Error> {
     let mut rslt = SqliteQueryResult::default();
 
     run_async_command(async {
@@ -477,7 +564,10 @@ pub fn delete_repository_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> Re
     }
 }
 
-pub fn get_repository_info_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> Option<LauncherRepository> {
+pub fn get_repository_info_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+) -> Option<LauncherRepository> {
     let mut rslt = vec![];
 
     run_async_command(async {
@@ -656,7 +746,10 @@ pub fn delete_manifest_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> Resu
     }
 }
 
-pub fn get_manifest_info_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> Option<LauncherManifest> {
+pub fn get_manifest_info_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+) -> Option<LauncherManifest> {
     let mut rslt = vec![];
 
     run_async_command(async {
@@ -811,14 +904,26 @@ pub fn create_installation<R: Runtime>(
     region_code: String,
     steam_import: bool,
     graphics_api: String,
-    xxmi_config: Json<XXMISettings>
+    xxmi_config: Json<XXMISettings>,
 ) -> Result<bool, Error> {
     let mut rslt = SqliteQueryResult::default();
 
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
 
-        let max_order: i32 = query("SELECT COALESCE(MAX(sort_order), -1) as max_order FROM install").fetch_one(&db).await.unwrap().get("max_order");
+        let max_order: i32 =
+            query("SELECT COALESCE(MAX(sort_order), -1) as max_order FROM install")
+                .fetch_one(&db)
+                .await
+                .unwrap()
+                .get("max_order");
         let next_order = max_order + 1;
         let query = query("INSERT INTO install(id, manifest_id, version, name, directory, runner_path, dxvk_path, runner_version, dxvk_version, game_icon, game_background, ignore_updates, skip_hash_check, use_xxmi, use_fps_unlock, env_vars, pre_launch_command, launch_command, fps_value, runner_prefix_path, launch_args, audio_langs, use_gamemode, use_mangohud, mangohud_config_path, region_code, xxmi_config, sort_order, steam_imported, graphics_api) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30)").bind(id).bind(manifest_id).bind(version).bind(name).bind(directory).bind(runner_path).bind(dxvk_path).bind(runner_version).bind(dxvk_version).bind(game_icon).bind(game_background).bind(ignore_updates).bind(skip_hash_check).bind(use_xxmi).bind(use_fps_unlock).bind(env_vars).bind(pre_launch_command).bind(launch_command).bind(fps_value).bind(runner_prefix_path).bind(launch_args).bind(audio_langs).bind(use_gamemode).bind(use_mangohud).bind(mangohud_config_path).bind(region_code).bind(xxmi_config).bind(next_order).bind(steam_import).bind(graphics_api);
         rslt = query.execute(&db).await.unwrap();
@@ -831,7 +936,10 @@ pub fn create_installation<R: Runtime>(
     }
 }
 
-pub fn delete_installation_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> Result<bool, Error> {
+pub fn delete_installation_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+) -> Result<bool, Error> {
     let mut rslt = SqliteQueryResult::default();
 
     run_async_command(async {
@@ -855,7 +963,10 @@ pub fn delete_installation_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> 
     }
 }
 
-pub fn get_install_info_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> Option<LauncherInstall> {
+pub fn get_install_info_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+) -> Option<LauncherInstall> {
     let mut rslt = vec![];
 
     run_async_command(async {
@@ -1080,7 +1191,11 @@ pub fn update_installs_order<R: Runtime>(app: &AppHandle<R>, order_updates: Vec<
     });
 }
 
-pub fn update_install_game_location_by_id<R: Runtime>(app: &AppHandle<R>, id: String, location: String) {
+pub fn update_install_game_location_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    location: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1098,7 +1213,11 @@ pub fn update_install_game_location_by_id<R: Runtime>(app: &AppHandle<R>, id: St
     });
 }
 
-pub fn update_install_game_background_by_id<R: Runtime>(app: &AppHandle<R>, id: String, background: String) {
+pub fn update_install_game_background_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    background: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1116,7 +1235,11 @@ pub fn update_install_game_background_by_id<R: Runtime>(app: &AppHandle<R>, id: 
     });
 }
 
-pub fn update_install_runner_location_by_id<R: Runtime>(app: &AppHandle<R>, id: String, location: String) {
+pub fn update_install_runner_location_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    location: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1134,7 +1257,11 @@ pub fn update_install_runner_location_by_id<R: Runtime>(app: &AppHandle<R>, id: 
     });
 }
 
-pub fn update_install_dxvk_location_by_id<R: Runtime>(app: &AppHandle<R>, id: String, location: String) {
+pub fn update_install_dxvk_location_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    location: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1152,7 +1279,11 @@ pub fn update_install_dxvk_location_by_id<R: Runtime>(app: &AppHandle<R>, id: St
     });
 }
 
-pub fn update_install_ignore_updates_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
+pub fn update_install_ignore_updates_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    enabled: bool,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1170,7 +1301,11 @@ pub fn update_install_ignore_updates_by_id<R: Runtime>(app: &AppHandle<R>, id: S
     });
 }
 
-pub fn update_install_skip_hash_check_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
+pub fn update_install_skip_hash_check_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    enabled: bool,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1206,7 +1341,11 @@ pub fn update_install_use_xxmi_by_id<R: Runtime>(app: &AppHandle<R>, id: String,
     });
 }
 
-pub fn update_install_use_fps_unlock_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
+pub fn update_install_use_fps_unlock_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    enabled: bool,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1244,13 +1383,26 @@ pub fn update_install_fps_value_by_id<R: Runtime>(app: &AppHandle<R>, id: String
 
 pub fn update_install_graphics_api_by_id<R: Runtime>(app: &AppHandle<R>, id: String, api: String) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
-        let query = query("UPDATE install SET 'graphics_api' = $1 WHERE id = $2").bind(api).bind(id);
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
+        let query = query("UPDATE install SET 'graphics_api' = $1 WHERE id = $2")
+            .bind(api)
+            .bind(id);
         query.execute(&db).await.unwrap();
     });
 }
 
-pub fn update_install_use_gamemode_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
+pub fn update_install_use_gamemode_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    enabled: bool,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1268,7 +1420,11 @@ pub fn update_install_use_gamemode_by_id<R: Runtime>(app: &AppHandle<R>, id: Str
     });
 }
 
-pub fn update_install_use_mangohud_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
+pub fn update_install_use_mangohud_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    enabled: bool,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1304,7 +1460,11 @@ pub fn update_install_env_vars_by_id<R: Runtime>(app: &AppHandle<R>, id: String,
     });
 }
 
-pub fn update_install_pre_launch_cmd_by_id<R: Runtime>(app: &AppHandle<R>, id: String, cmd: String) {
+pub fn update_install_pre_launch_cmd_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    cmd: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1340,7 +1500,11 @@ pub fn update_install_launch_cmd_by_id<R: Runtime>(app: &AppHandle<R>, id: Strin
     });
 }
 
-pub fn update_install_prefix_location_by_id<R: Runtime>(app: &AppHandle<R>, id: String, location: String) {
+pub fn update_install_prefix_location_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    location: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1377,7 +1541,11 @@ pub fn update_install_launch_args_by_id<R: Runtime>(app: &AppHandle<R>, id: Stri
 }
 
 #[allow(dead_code)]
-pub fn update_install_runner_version_by_id<R: Runtime>(app: &AppHandle<R>, id: String, version: String) {
+pub fn update_install_runner_version_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    version: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1396,7 +1564,11 @@ pub fn update_install_runner_version_by_id<R: Runtime>(app: &AppHandle<R>, id: S
 }
 
 #[allow(dead_code)]
-pub fn update_install_dxvk_version_by_id<R: Runtime>(app: &AppHandle<R>, id: String, version: String) {
+pub fn update_install_dxvk_version_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    version: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1474,7 +1646,11 @@ pub fn update_install_mangohud_config_location_by_id<R: Runtime>(
     });
 }
 
-pub fn update_install_shortcut_location_by_id<R: Runtime>(app: &AppHandle<R>, id: String, location: String) {
+pub fn update_install_shortcut_location_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    location: String,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1493,7 +1669,11 @@ pub fn update_install_shortcut_location_by_id<R: Runtime>(app: &AppHandle<R>, id
 }
 
 #[allow(dead_code)]
-pub fn update_install_shortcut_is_steam_by_id<R: Runtime>(app: &AppHandle<R>, id: String, is_steam: bool) {
+pub fn update_install_shortcut_is_steam_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    is_steam: bool,
+) {
     run_async_command(async {
         let db = app
             .state::<DbInstances>()
@@ -1533,54 +1713,128 @@ pub fn update_install_xxmi_config_by_id<R: Runtime>(
     });
 }
 
-pub fn update_install_last_played_by_id<R: Runtime>(app: &AppHandle<R>, id: String, last_played_time: String) {
+pub fn update_install_last_played_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    last_played_time: String,
+) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
-        let query = query("UPDATE install SET 'last_played_time' = $1 WHERE id = $2").bind(last_played_time).bind(id);
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
+        let query = query("UPDATE install SET 'last_played_time' = $1 WHERE id = $2")
+            .bind(last_played_time)
+            .bind(id);
         query.execute(&db).await.unwrap();
     });
 }
 
-pub fn update_install_total_playtime_by_id<R: Runtime>(app: &AppHandle<R>, id: String, total_playtime: String) {
+pub fn update_install_total_playtime_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    total_playtime: String,
+) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
-        let query = query("UPDATE install SET 'total_playtime' = $1 WHERE id = $2").bind(total_playtime).bind(id);
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
+        let query = query("UPDATE install SET 'total_playtime' = $1 WHERE id = $2")
+            .bind(total_playtime)
+            .bind(id);
         query.execute(&db).await.unwrap();
     });
 }
 
 pub fn update_install_show_drpc_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
 
-        let query = query("UPDATE install SET 'show_discord_rpc' = $1 WHERE id = $2").bind(enabled).bind(id);
+        let query = query("UPDATE install SET 'show_discord_rpc' = $1 WHERE id = $2")
+            .bind(enabled)
+            .bind(id);
         query.execute(&db).await.unwrap();
     });
 }
 
-pub fn update_install_disable_system_idle_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
+pub fn update_install_disable_system_idle_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    enabled: bool,
+) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
 
-        let query = query("UPDATE install SET 'disable_system_idle' = $1 WHERE id = $2").bind(enabled).bind(id);
+        let query = query("UPDATE install SET 'disable_system_idle' = $1 WHERE id = $2")
+            .bind(enabled)
+            .bind(id);
         query.execute(&db).await.unwrap();
     });
 }
 
-pub fn update_install_use_gamescope_by_id<R: Runtime>(app: &AppHandle<R>, id: String, enabled: bool) {
+pub fn update_install_use_gamescope_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    enabled: bool,
+) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
 
-        let query = query("UPDATE install SET 'use_gamescope' = $1 WHERE id = $2").bind(enabled).bind(id);
+        let query = query("UPDATE install SET 'use_gamescope' = $1 WHERE id = $2")
+            .bind(enabled)
+            .bind(id);
         query.execute(&db).await.unwrap();
     });
 }
 
-pub fn update_install_gamescope_args_by_id<R: Runtime>(app: &AppHandle<R>, id: String, args: String) {
+pub fn update_install_gamescope_args_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+    args: String,
+) {
     run_async_command(async {
-        let db = app.state::<DbInstances>().0.lock().await.get("db").unwrap().clone();
+        let db = app
+            .state::<DbInstances>()
+            .0
+            .lock()
+            .await
+            .get("db")
+            .unwrap()
+            .clone();
 
-        let query = query("UPDATE install SET 'gamescope_args' = $1 WHERE id = $2").bind(args).bind(id);
+        let query = query("UPDATE install SET 'gamescope_args' = $1 WHERE id = $2")
+            .bind(args)
+            .bind(id);
         query.execute(&db).await.unwrap();
     });
 }
@@ -1653,7 +1907,10 @@ pub fn create_installed_runner<R: Runtime>(
     }
 }
 
-pub fn get_installed_runner_info_by_id<R: Runtime>(app: &AppHandle<R>, id: String) -> Option<LauncherRunner> {
+pub fn get_installed_runner_info_by_id<R: Runtime>(
+    app: &AppHandle<R>,
+    id: String,
+) -> Option<LauncherRunner> {
     let mut rslt = vec![];
 
     run_async_command(async {
@@ -1812,7 +2069,9 @@ pub struct Migration {
 struct MigrationList(Vec<Migration>);
 
 impl MigrationSource<'static> for MigrationList {
-    fn resolve(self) -> Pin<Box<dyn Future<Output = Result<Vec<SqlxMigration>, BoxDynError>> + Send>> {
+    fn resolve(
+        self,
+    ) -> Pin<Box<dyn Future<Output = Result<Vec<SqlxMigration>, BoxDynError>> + Send>> {
         Box::pin(async move {
             let mut migrations = Vec::new();
             for migration in self.0 {
@@ -1822,7 +2081,7 @@ impl MigrationSource<'static> for MigrationList {
                         migration.description.into(),
                         migration.kind.into(),
                         migration.sql.into_sql_str(),
-                        false
+                        false,
                     ));
                 }
             }
